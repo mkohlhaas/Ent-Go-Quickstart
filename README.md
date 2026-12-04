@@ -32,6 +32,64 @@ atlas migrate diff migration_name \
   --dev-url "sqlite://file?mode=memory&_fk=1"
 ```
 
+## Migrations vs. Auto-migration (`client.Schema.Create()`)
+
+`client.Schema.Create(ctx)` (used in `start.go`) performs **auto-migration**: it creates tables and columns that don't exist yet. It is safe and convenient for local development (especially with an in-memory SQLite database), but **it is additive only** — it never drops or alters existing columns.
+
+This means:
+
+- **Remove a field** from `ent/schema/*.go` → the old database column stays (orphaned, but harmless).
+- **Rename a field** → it creates a new column and leaves the old one.
+- **Change a field type** → it won't alter the existing column.
+
+### Atlas migrations can be destructive
+
+`atlas migrate diff` compares your desired Go schema against the current database and generates SQL to make them match. If you removed a field, the generated SQL may include:
+
+```sql
+ALTER TABLE "users" DROP COLUMN "deleted_field";
+```
+
+Applying that on production **deletes the column and all its data permanently**.
+
+### Safe migration workflow
+
+1. Review the generated `.sql` file in `ent/migrate/migrations/` before applying it.
+2. Test on a staging copy of production data first.
+3. Backup production before applying.
+4. Edit the SQL if needed (e.g., remove `DROP COLUMN` if you want to keep the data).
+
+| | `client.Schema.Create()` | Atlas migration files |
+|---|---|---|
+| Create new tables / columns | ✅ | ✅ |
+| Drop / rename columns | ❌ | ✅ (you write the SQL) |
+| Change column types | ❌ | ✅ |
+| Move / transform existing data | ❌ | ✅ |
+| Safe for production data | ⚠️ Only if DB is empty | ✅ If reviewed |
+
+**Rule of thumb:** Use `client.Schema.Create()` for local development and tests. Use migration files for anything with persistent data—especially production.
+
+### Keeping columns of deleted fields
+
+There is no ent annotation to tell Atlas “remove this from Go but keep the SQL column.” Atlas diffs your ent schema against the database, so anything missing from `ent/schema/*.go` is treated as something to drop.
+
+If you delete a field from your Go schema but want to preserve the database column (and its data), you have three options:
+
+| Approach | Column kept in DB? | Field visible in ent code? | Best for |
+|---|---|---|---|
+| **Keep the field in `ent/schema/*.go`, stop using it in Go** | ✅ | ✅ | Most cases; cleanest ent-native way |
+| Remove field from schema + manually edit migration SQL | ✅ | ❌ | When you truly want it gone from Go |
+| Remove field from schema, never run `atlas migrate diff` | ✅ | ❌ | Quick, but schema/DB drift out of sync |
+
+**Recommended:** Leave the field defined in `ent/schema/*.go` but simply don’t reference it in your application code (`start.go`). The column stays in the database, ent still generates code for it, but your app never reads or writes it.
+
+If you must remove the field from the Go schema:
+
+1. Remove it from `ent/schema/*.go`.
+2. Run `atlas migrate diff ...`.
+3. Open the generated `.sql` file in `ent/migrate/migrations/`.
+4. Delete the `DROP COLUMN` line before applying it.
+
 ## Using YAML files as the source of truth
 
 If you prefer to author your models in YAML instead of writing `ent/schema/*.go` by hand, you can insert an extra generation step:

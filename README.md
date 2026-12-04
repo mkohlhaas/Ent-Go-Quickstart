@@ -290,8 +290,8 @@ Group {
     string name
 }
 User {
-    int age "positive"
-    string name "default=unknown"
+    age int "positive"
+    name string "default=unknown"
 }
 ```
 
@@ -299,6 +299,8 @@ Cardinality key:
 - `||--o{` = one-to-many (one source, many targets)
 - `}o--||` = many-to-one (many sources, one target)
 - `}o--o{` = many-to-many
+
+Field format: `name type "validator"`
 
 Render the diagram with [Mermaid Live Editor](https://mermaid.live/) or any Mermaid-compatible viewer.
 

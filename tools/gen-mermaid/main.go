@@ -135,7 +135,7 @@ func main() {
 		s := byName[name]
 		fmt.Printf("%s {\n", s.Entity)
 		for _, f := range s.Fields {
-			line := fmt.Sprintf("        %s %s", f.Type, f.Name)
+			line := fmt.Sprintf("        %s %s", f.Name, f.Type)
 			if f.Default != "" {
 				line += fmt.Sprintf(" \"default=%s\"", f.Default)
 			}

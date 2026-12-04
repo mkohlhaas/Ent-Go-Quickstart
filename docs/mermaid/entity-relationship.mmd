@@ -5,13 +5,13 @@ erDiagram
     User }o--o{ Group : "groups"
 
 Car {
-        string model
-        time registered_at
+        model string
+        registered_at time
 }
 Group {
-        string name
+        name string
 }
 User {
-        int age "positive"
-        string name "default=unknown"
+        age int "positive"
+        name string "default=unknown"
 }

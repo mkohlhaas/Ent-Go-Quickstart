@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://entgo.io/ent/schemas/ent-schema.meta.schema.json",
+  "title": "Ent Schema Meta-Schema",
+  "description": "JSON Schema for validating ent schema definitions (entities, fields, edges, validators). This is a meta-schema: it describes the structure of ent schema source files, not a specific entity.",
+  "type": "object",
+  "required": ["entity"],
+  "properties": {
+    "entity": {
+      "type": "string",
+      "description": "Name of the ent entity (e.g., User, Car, Group). Must be a valid Go identifier.",
+      "pattern": "^[A-Z][a-zA-Z0-9]*$"
+    },
+    "fields": {
+      "type": "array",
+      "description": "List of field definitions for the entity.",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Field name (column name in database).",
+            "pattern": "^[a-z][a-zA-Z0-9_]*$"
+          },
+          "type": {
+            "type": "string",
+            "description": "ent field type.",
+            "enum": [
+              "string",
+              "int",
+              "int8",
+              "int16",
+              "int32",
+              "int64",
+              "uint",
+              "uint8",
+              "uint16",
+              "uint32",
+              "uint64",
+              "float32",
+              "float64",
+              "bool",
+              "time",
+              "bytes",
+              "json",
+              "other"
+            ]
+          },
+          "default": {
+            "description": "Default value for the field.",
+            "oneOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" },
+              { "type": "null" }
+            ]
+          },
+          "optional": {
+            "type": "boolean",
+            "description": "Whether the field is optional (nullable in DB)."
+          },
+          "validators": {
+            "type": "array",
+            "description": "Field validators (constraints).",
+            "items": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "Validator kind.",
+                  "enum": [
+                    "positive",
+                    "nonnegative",
+                    "nonzero",
+                    "gt",
+                    "gte",
+                    "lt",
+                    "lte",
+                    "eq",
+                    "neq",
+                    "min",
+                    "max",
+                    "len",
+                    "match",
+                    "notmatch",
+                    "uuid",
+                    "email",
+                    "hostname",
+                    "port"
+                  ]
+                },
+                "match": {
+                  "type": "string",
+                  "description": "Regex pattern for match/notmatch validators."
+                },
+                "value": {
+                  "description": "Numeric value for comparison validators (gt, gte, lt, lte, eq, min, max, len)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "description": "List of edge definitions (relationships) for the entity.",
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "ref"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Edge name.",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+          },
+          "type": {
+            "type": "string",
+            "description": "Edge direction: To (outgoing) or From (incoming).",
+            "enum": ["To", "From"]
+          },
+          "ref": {
+            "type": "string",
+            "description": "Name of the referenced entity (e.g., User, Car, Group).",
+            "pattern": "^[A-Z][a-zA-Z0-9]*$"
+          },
+          "inverse_ref": {
+            "type": "string",
+            "description": "Name of the inverse edge on the referenced entity (for From edges).",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+          },
+          "unique": {
+            "type": "boolean",
+            "description": "Whether the edge is unique (at most one related entity)."
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "entity": "User",
+      "fields": [
+        { "name": "age", "type": "int", "validators": [{ "kind": "positive" }] },
+        { "name": "name", "type": "string", "default": "unknown" }
+      ],
+      "edges": [
+        { "name": "cars", "type": "To", "ref": "Car" },
+        { "name": "groups", "type": "From", "ref": "Group", "inverse_ref": "users" }
+      ]
+    }
+  ]
+}

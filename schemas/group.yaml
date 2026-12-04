@@ -1,0 +1,10 @@
+entity: Group
+fields:
+  - name: name
+    type: string
+    validators:
+      - match: "[a-zA-Z_]+$"
+edges:
+  - name: users
+    type: To
+    ref: User

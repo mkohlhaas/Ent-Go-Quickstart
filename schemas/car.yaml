@@ -1,0 +1,12 @@
+entity: Car
+fields:
+  - name: model
+    type: string
+  - name: registered_at
+    type: time
+edges:
+  - name: owner
+    type: From
+    ref: User
+    inverse_ref: cars
+    unique: true

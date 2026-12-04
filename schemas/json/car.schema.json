@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://entgo.io/ent/examples/start/schemas/json/car.schema.json",
+  "title": "Car",
+  "type": "object",
+  "properties": {
+    "model": {
+      "type": "string",
+      "description": "Car model name"
+    },
+    "registered_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Car registration timestamp"
+    }
+  },
+  "required": ["model", "registered_at"],
+  "additionalProperties": false
+}

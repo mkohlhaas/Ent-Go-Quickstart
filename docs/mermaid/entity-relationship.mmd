@@ -1,0 +1,17 @@
+erDiagram
+    Car }o--|| User : "owner"
+    Group ||--o{ User : "users"
+    User ||--o{ Car : "cars"
+    User }o--o{ Group : "groups"
+
+Car {
+        string model
+        time registered_at
+}
+Group {
+        string name
+}
+User {
+        int age "positive"
+        string name "default=unknown"
+}

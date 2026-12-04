@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://entgo.io/ent/examples/start/schemas/json/user.schema.json",
+  "title": "User",
+  "type": "object",
+  "properties": {
+    "age": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "User's age (must be positive)"
+    },
+    "name": {
+      "type": "string",
+      "default": "unknown",
+      "description": "User's name"
+    }
+  },
+  "required": ["age", "name"],
+  "additionalProperties": false
+}

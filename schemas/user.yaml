@@ -1,0 +1,17 @@
+entity: User
+fields:
+  - name: age
+    type: int
+    validators:
+      - positive
+  - name: name
+    type: string
+    default: unknown
+edges:
+  - name: cars
+    type: To
+    ref: Car
+  - name: groups
+    type: From
+    ref: Group
+    inverse_ref: users

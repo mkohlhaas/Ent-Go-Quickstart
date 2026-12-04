@@ -1,0 +1,8 @@
+{
+  "schemas": {
+    "user": "user.schema.json",
+    "car": "car.schema.json",
+    "group": "group.schema.json"
+  },
+  "description": "JSON Schema definitions for ent entities in the Ent-Quickstart project. These describe the data structure of User, Car, and Group entities as defined in ent/schema/."
+}

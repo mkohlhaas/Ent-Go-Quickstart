@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://entgo.io/ent/examples/start/schemas/json/group.schema.json",
+  "title": "Group",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-zA-Z_]+$",
+      "description": "Group name (alphanumeric and underscores only)"
+    }
+  },
+  "required": ["name"],
+  "additionalProperties": false
+}
